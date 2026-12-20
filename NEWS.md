@@ -1,3 +1,8 @@
+# siniaR 0.1.1
+
+* Fixed vignette examples to handle the available structure of SINIA data.
+* Made tests independent of live API availability unless explicitly enabled with `SINIAR_RUN_LIVE_TESTS=true`.
+
 # siniaR 0.1.0
 
 * Initial release to CRAN.

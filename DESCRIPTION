@@ -1,6 +1,6 @@
 Package: siniaR
 Title: Access to Peru's Environmental Statistics ('SINIA' / 'MINAM')
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     person("Paul Efren", "Santos Andrade",
            email = "paulefrens@gmail.com",
