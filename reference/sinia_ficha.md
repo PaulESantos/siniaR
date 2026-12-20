@@ -145,8 +145,8 @@ print(ficha)
 #> ── Ficha Tecnica: Temperatura del aire promedio anual en estación de medición se
 #> • ID: 1 (Numero: 1)
 #> • Fuente: Servicio Nacional de Meteorología e Hidrología (Senamhi)
-#> • Unidad de Medida: Grado Celsius (°C)
-#> • Periodo de Serie: 2014-2024
+#> • Unidad de Medida: grados Celsius (°C)
+#> • Periodo de Serie: 2014-2025
 #> • Ambito Geografico: Nacional, Departamental, Provincial, Distrital, Estación
 #>   de medición
 #> • Clasificacion MDEA: 1.1.1

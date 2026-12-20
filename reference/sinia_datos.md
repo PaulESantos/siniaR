@@ -75,7 +75,7 @@ metadatos asociados:
 # Formato ancho (columnas por anio)
 df_wide <- sinia_datos(1)
 head(df_wide)
-#> # A tibble: 6 × 12
+#> # A tibble: 6 × 13
 #>   departamento `2014` `2015` `2016` `2017` `2018` `2019` `2020` `2021` `2022`
 #>   <chr>         <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 Amazonas       14.9   15.1   15.6   15.2   14.8   15.0   15.3   15.0   15.0
@@ -84,7 +84,7 @@ head(df_wide)
 #> 4 Arequipa       16.1   17.1   17.3   16.6   16.6   17.0   17.4   16.2   16.0
 #> 5 Ayacucho       18.4   18.3   18.8   18.1   17.1   17.0   18.2   17.4   17.7
 #> 6 Cajamarca      15.0   15.4   15.6   15.0   14.9   15.0   15.5   14.9   14.8
-#> # ℹ 2 more variables: `2023` <dbl>, `2024` <dbl>
+#> # ℹ 3 more variables: `2023` <dbl>, `2024` <dbl>, `2025` <dbl>
 
 # \donttest{
 # Formato largo (apilado para analisis y graficos con ggplot2)

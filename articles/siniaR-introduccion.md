@@ -44,7 +44,7 @@ head(indicadores, 10)
 #>  3     3 1.1.1.3 Temperatura mínima promed…     4              NA       55 mdea 
 #>  4     4 1.1.1.4 Precipitación total anual…     4              NA       55 mdea 
 #>  5     5 1.1.1.5 Humedad relativa promedio…     4              NA       55 mdea 
-#>  6     6 1.1.1.6 Número de horas de sol an…     4              NA       55 mdea 
+#>  6     6 1.1.1.6 Horas de sol total anual …     4              NA       55 mdea 
 #>  7     7 1.1.1.7 Radiación ultravioleta pr…     4              NA       55 mdea 
 #>  8     8 1.1.1.8 Ozono atmosférico mínimo,…     4              NA       55 mdea 
 #>  9     9 1.1.1.9 Número de tipos de clima …     4              NA       55 mdea 
@@ -66,7 +66,7 @@ aire
 #> # A tibble: 2 × 7
 #>      id numeral nombre                      nivel clasificador_id padre_id marco
 #>   <int> <chr>   <chr>                       <int>           <int>    <int> <chr>
-#> 1    42 1.3.1.2 Promedio anual de partícul…     4              NA       62 mdea 
+#> 1    42 1.3.1.2 Promedio anual de Material…     4              NA       62 mdea 
 #> 2    44 1.3.1.4 Material particulado con d…     4              NA       62 mdea
 ```
 
@@ -93,9 +93,9 @@ lista:
 ficha$fuente
 #> [1] "Servicio Nacional de Meteorología e Hidrología (Senamhi)"
 ficha$unidad_medida
-#> [1] "Grado Celsius (°C)"
+#> [1] "grados Celsius (°C)"
 ficha$periodo_serie
-#> [1] "2014-2024"
+#> [1] "2014-2025"
 ```
 
 ------------------------------------------------------------------------
@@ -140,7 +140,7 @@ Ideal para reportes tabulares o resúmenes ejecutivos:
 
 datos_wide <- sinia_datos(id = 1, pivot = "wide")
 head(datos_wide, 6)
-#> # A tibble: 6 × 12
+#> # A tibble: 6 × 13
 #>   departamento `2014` `2015` `2016` `2017` `2018` `2019` `2020` `2021` `2022`
 #>   <chr>         <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
 #> 1 Amazonas       14.9   15.1   15.6   15.2   14.8   15.0   15.3   15.0   15.0
@@ -149,7 +149,7 @@ head(datos_wide, 6)
 #> 4 Arequipa       16.1   17.1   17.3   16.6   16.6   17.0   17.4   16.2   16.0
 #> 5 Ayacucho       18.4   18.3   18.8   18.1   17.1   17.0   18.2   17.4   17.7
 #> 6 Cajamarca      15.0   15.4   15.6   15.0   14.9   15.0   15.5   14.9   14.8
-#> # ℹ 2 more variables: `2023` <dbl>, `2024` <dbl>
+#> # ℹ 3 more variables: `2023` <dbl>, `2024` <dbl>, `2025` <dbl>
 ```
 
 ------------------------------------------------------------------------
@@ -164,33 +164,30 @@ SINIA:
 # Descargar serie temporal de temperatura en formato tidy
 df <- sinia_datos(1, pivot = "long")
 
-# Filtrar departamentos representativos de costa, sierra y selva
-deptos <- c("Lima", "Loreto", "Cusco", "Piura", "Puno")
+if (all(c("anio", "valor") %in% names(df))) {
+  df_anual <- df |>
+    filter(!is.na(anio), !is.na(valor)) |>
+    group_by(anio) |>
+    summarise(valor = mean(valor), .groups = "drop")
 
-df |>
-  filter(departamento %in% deptos, !is.na(valor)) |>
-  ggplot(aes(x = anio, y = valor, color = departamento)) +
-  geom_line(linewidth = 1.1) +
-  geom_point(size = 2.5) +
-  scale_color_manual(values = c(
-    "Lima" = "#1B75BC",
-    "Loreto" = "#78BE20",
-    "Cusco" = "#E07A26",
-    "Piura" = "#38B6FF",
-    "Puno" = "#7B3F7B"
-  )) +
-  labs(
-    title = "Evolución de la Temperatura Promedio Anual (°C)",
-    subtitle = "Fuente: SINIA / SENAMHI - Perú",
-    x = "Año",
-    y = "Temperatura Promedio (°C)",
-    color = "Departamento"
-  ) +
-  theme_minimal(base_family = "sans") +
-  theme(
-    plot.title = element_text(face = "bold", color = "#0E4B75"),
-    legend.position = "bottom"
-  )
+  ggplot(df_anual, aes(x = anio, y = valor)) +
+    geom_line(linewidth = 1.1, color = "#1B75BC") +
+    geom_point(size = 2.5, color = "#1B75BC") +
+    labs(
+      title = "Evolución de la Temperatura Promedio Anual (°C)",
+      subtitle = "Fuente: SINIA / SENAMHI - Perú",
+      x = "Año",
+      y = "Temperatura Promedio (°C)"
+    ) +
+    theme_minimal(base_family = "sans") +
+    theme(
+      plot.title = element_text(face = "bold", color = "#0E4B75"),
+      legend.position = "bottom"
+    )
+} else {
+  cat("La tabla no contiene columnas anio y valor; no se puede generar la serie temporal.\n")
+  print(names(df))
+}
 ```
 
 ![](siniaR-introduccion_files/figure-html/visualizacion-1.png)

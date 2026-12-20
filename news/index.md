@@ -2,6 +2,8 @@
 
 ## siniaR 0.1.0
 
+CRAN release: 2026-09-11
+
 - Initial release to CRAN.
 - Core functions to interact with Peru’s National Environmental
   Information System (SINIA / MINAM):
