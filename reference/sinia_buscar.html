@@ -9,7 +9,7 @@ oficial de indicadores del SINIA."><meta property="og:image" content="https://pa
 
     <a class="navbar-brand me-2" href="../index.html">siniaR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,11 +85,12 @@ conservando la estructura de <code><a href="sinia_indicadores.html">sinia_indica
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Buscar indicadores sobre temperatura</span></span></span>
 <span class="r-in"><span><span class="fu">sinia_buscar</span><span class="op">(</span><span class="st">"temperatura"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> No se pudo conectar con el servidor de estadisticas del SINIA (tiempo de espera agotado o servicio no disponible).Timeout was reached [wp.bex.pe]:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Operation timed out after 5000 milliseconds with 8053 bytes received</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 variables: id &lt;int&gt;, numeral &lt;chr&gt;, nombre &lt;chr&gt;, nivel &lt;int&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   clasificador_id &lt;int&gt;, padre_id &lt;int&gt;, marco &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      id numeral nombre                      nivel clasificador_id padre_id marco</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     1 1.1.1.1 Temperatura del aire prome…     4              <span style="color: #BB0000;">NA</span>       55 mdea </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     2 1.1.1.2 Temperatura máxima promedi…     4              <span style="color: #BB0000;">NA</span>       55 mdea </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     3 1.1.1.3 Temperatura mínima promedi…     4              <span style="color: #BB0000;">NA</span>       55 mdea </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Buscar indicadores sobre calidad del aire</span></span></span>

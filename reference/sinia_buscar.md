@@ -39,11 +39,12 @@ conservando la estructura de
 ``` r
 # Buscar indicadores sobre temperatura
 sinia_buscar("temperatura")
-#> ! No se pudo conectar con el servidor de estadisticas del SINIA (tiempo de espera agotado o servicio no disponible).Timeout was reached [wp.bex.pe]:
-#> Operation timed out after 5000 milliseconds with 8053 bytes received
-#> # A tibble: 0 × 7
-#> # ℹ 7 variables: id <int>, numeral <chr>, nombre <chr>, nivel <int>,
-#> #   clasificador_id <int>, padre_id <int>, marco <chr>
+#> # A tibble: 3 × 7
+#>      id numeral nombre                      nivel clasificador_id padre_id marco
+#>   <int> <chr>   <chr>                       <int>           <int>    <int> <chr>
+#> 1     1 1.1.1.1 Temperatura del aire prome…     4              NA       55 mdea 
+#> 2     2 1.1.1.2 Temperatura máxima promedi…     4              NA       55 mdea 
+#> 3     3 1.1.1.3 Temperatura mínima promedi…     4              NA       55 mdea 
 
 # \donttest{
 # Buscar indicadores sobre calidad del aire
