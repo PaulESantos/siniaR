@@ -46,10 +46,8 @@ test_that("S3 print methods handle NULL and mocks without errors", {
   expect_no_error(print(mock_est))
 })
 
-test_that("Graceful failure works when connection fails or times out", {
-  # Simular timeout extremo para forzar salida airosa
-  op <- options(siniaR.timeout = 0.001)
-  on.exit(options(op), add = TRUE)
+test_that("Graceful failure works when the API request fails", {
+  local_mocked_bindings(.sinia_fetch_json = function(url, timeout = 5L) NULL)
 
   ind <- sinia_indicadores(marco = "mdea")
   expect_s3_class(ind, "tbl_df")
@@ -66,56 +64,49 @@ test_that("Graceful failure works when connection fails or times out", {
   expect_null(est)
 })
 
-test_that("SINIA API live calls work if connected", {
-  skip_on_cran()
-  skip_if_not(curl::has_internet(), "No internet connection")
+if (identical(Sys.getenv("SINIAR_RUN_LIVE_TESTS"), "true")) {
+  test_that("SINIA API live calls work if connected", {
+    skip_if_not(curl::has_internet(), "No internet connection")
 
-  has_api <- tryCatch({
-    con <- url("https://wp.bex.pe/portal/wp-json/esam/v1/website/list/marcos-ordenadores", "r")
-    close(con)
-    TRUE
-  }, error = function(e) FALSE)
+    # 1. Test indicadores
+    ind <- sinia_indicadores(marco = "mdea")
+    expect_s3_class(ind, "tbl_df")
+    expect_true("id" %in% colnames(ind))
+    expect_true("nombre" %in% colnames(ind))
+    expect_gt(nrow(ind), 50)
 
-  skip_if_not(has_api, "SINIA API endpoint unavailable")
+    # 2. Test buscar (including query with regex characters)
+    busq <- sinia_buscar("temperatura")
+    expect_s3_class(busq, "tbl_df")
+    expect_gt(nrow(busq), 0)
 
-  # 1. Test indicadores
-  ind <- sinia_indicadores(marco = "mdea")
-  expect_s3_class(ind, "tbl_df")
-  expect_true("id" %in% colnames(ind))
-  expect_true("nombre" %in% colnames(ind))
-  expect_gt(nrow(ind), 50)
+    # Test special characters without regex crash
+    busq_paren <- sinia_buscar("PM10 (ug/m3)")
+    expect_s3_class(busq_paren, "tbl_df")
 
-  # 2. Test buscar (including query with regex characters)
-  busq <- sinia_buscar("temperatura")
-  expect_s3_class(busq, "tbl_df")
-  expect_gt(nrow(busq), 0)
+    # 3. Test ficha tecnica
+    ficha <- sinia_ficha(1)
+    expect_s3_class(ficha, "sinia_ficha")
+    expect_equal(ficha$id, 1)
+    expect_true(!is.null(ficha$fuente))
+    expect_true(!is.null(ficha$unidad_medida))
 
-  # Test special characters without regex crash
-  busq_paren <- sinia_buscar("PM10 (ug/m3)")
-  expect_s3_class(busq_paren, "tbl_df")
+    # 4. Test datos (wide y long)
+    datos_wide <- sinia_datos(1, pivot = "wide")
+    expect_s3_class(datos_wide, "tbl_df")
+    expect_gt(nrow(datos_wide), 0)
+    expect_equal(attr(datos_wide, "sinia_id"), 1)
 
-  # 3. Test ficha tecnica
-  ficha <- sinia_ficha(1)
-  expect_s3_class(ficha, "sinia_ficha")
-  expect_equal(ficha$id, 1)
-  expect_true(!is.null(ficha$fuente))
-  expect_true(!is.null(ficha$unidad_medida))
+    datos_long <- sinia_datos(1, pivot = "long")
+    expect_s3_class(datos_long, "tbl_df")
+    expect_true("anio" %in% colnames(datos_long))
+    expect_true("valor" %in% colnames(datos_long))
+    expect_type(datos_long$valor, "double")
 
-  # 4. Test datos (wide y long)
-  datos_wide <- sinia_datos(1, pivot = "wide")
-  expect_s3_class(datos_wide, "tbl_df")
-  expect_gt(nrow(datos_wide), 0)
-  expect_equal(attr(datos_wide, "sinia_id"), 1)
-
-  datos_long <- sinia_datos(1, pivot = "long")
-  expect_s3_class(datos_long, "tbl_df")
-  expect_true("anio" %in% colnames(datos_long))
-  expect_true("valor" %in% colnames(datos_long))
-  expect_type(datos_long$valor, "double")
-
-  # 5. Test estadistica integrada
-  est <- sinia_estadistica(1)
-  expect_s3_class(est, "sinia_estadistica")
-  expect_s3_class(est$ficha, "sinia_ficha")
-  expect_s3_class(est$datos, "tbl_df")
-})
+    # 5. Test estadistica integrada
+    est <- sinia_estadistica(1)
+    expect_s3_class(est, "sinia_estadistica")
+    expect_s3_class(est$ficha, "sinia_ficha")
+    expect_s3_class(est$datos, "tbl_df")
+  })
+}

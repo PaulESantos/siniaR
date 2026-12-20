@@ -174,32 +174,29 @@ head(c6_indicadores |> select(id, numeral, nombre), 5)
 
 ## 4. Visualización de Datos de un Componente MDEA
 
-A continuación, visualizamos la evolución temporal de la temperatura del aire en distintos departamentos (Componente 1):
+A continuación, visualizamos la evolución temporal de la temperatura del aire por año (Componente 1):
 
 ```{r grafico-mdea, eval = has_api, fig.width = 7, fig.height = 4.2}
-departamentos_muestra <- c("Lima", "Loreto", "Cusco", "Piura", "Puno")
+if (all(c("anio", "valor") %in% names(temp_peru))) {
+  temp_anual <- temp_peru |>
+    filter(!is.na(anio), !is.na(valor)) |>
+    group_by(anio) |>
+    summarise(valor = mean(valor), .groups = "drop")
 
-temp_filtrada <- temp_peru |>
-  filter(departamento %in% departamentos_muestra, !is.na(valor))
-
-ggplot(temp_filtrada, aes(x = anio, y = valor, color = departamento)) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_color_manual(values = c(
-    "Lima" = "#1B75BC",
-    "Loreto" = "#78BE20",
-    "Cusco" = "#E07A26",
-    "Piura" = "#38B6FF",
-    "Puno" = "#7B3F7B"
-  )) +
-  labs(
-    title = "Temperatura Promedio Anual por Departamento",
-    subtitle = "MDEA Componente 1: Condiciones y Calidad Ambiental",
-    x = "Año",
-    y = "Temperatura (°C)",
-    color = "Departamento"
-  ) +
-  theme_minimal()
+  ggplot(temp_anual, aes(x = anio, y = valor)) +
+    geom_line(linewidth = 1, color = "#1B75BC") +
+    geom_point(size = 2, color = "#1B75BC") +
+    labs(
+      title = "Temperatura Promedio Anual",
+      subtitle = "MDEA Componente 1: Condiciones y Calidad Ambiental",
+      x = "Año",
+      y = "Temperatura (°C)"
+    ) +
+    theme_minimal()
+} else {
+  cat("La tabla no contiene columnas anio y valor; no se puede generar la serie temporal.\n")
+  print(names(temp_peru))
+}
 ```
 
 ---

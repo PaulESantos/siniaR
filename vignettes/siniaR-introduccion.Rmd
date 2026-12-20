@@ -115,33 +115,30 @@ Podemos combinar fácilmente los datos obtenidos con la estética del SINIA:
 # Descargar serie temporal de temperatura en formato tidy
 df <- sinia_datos(1, pivot = "long")
 
-# Filtrar departamentos representativos de costa, sierra y selva
-deptos <- c("Lima", "Loreto", "Cusco", "Piura", "Puno")
+if (all(c("anio", "valor") %in% names(df))) {
+  df_anual <- df |>
+    filter(!is.na(anio), !is.na(valor)) |>
+    group_by(anio) |>
+    summarise(valor = mean(valor), .groups = "drop")
 
-df |>
-  filter(departamento %in% deptos, !is.na(valor)) |>
-  ggplot(aes(x = anio, y = valor, color = departamento)) +
-  geom_line(linewidth = 1.1) +
-  geom_point(size = 2.5) +
-  scale_color_manual(values = c(
-    "Lima" = "#1B75BC",
-    "Loreto" = "#78BE20",
-    "Cusco" = "#E07A26",
-    "Piura" = "#38B6FF",
-    "Puno" = "#7B3F7B"
-  )) +
-  labs(
-    title = "Evolución de la Temperatura Promedio Anual (°C)",
-    subtitle = "Fuente: SINIA / SENAMHI - Perú",
-    x = "Año",
-    y = "Temperatura Promedio (°C)",
-    color = "Departamento"
-  ) +
-  theme_minimal(base_family = "sans") +
-  theme(
-    plot.title = element_text(face = "bold", color = "#0E4B75"),
-    legend.position = "bottom"
-  )
+  ggplot(df_anual, aes(x = anio, y = valor)) +
+    geom_line(linewidth = 1.1, color = "#1B75BC") +
+    geom_point(size = 2.5, color = "#1B75BC") +
+    labs(
+      title = "Evolución de la Temperatura Promedio Anual (°C)",
+      subtitle = "Fuente: SINIA / SENAMHI - Perú",
+      x = "Año",
+      y = "Temperatura Promedio (°C)"
+    ) +
+    theme_minimal(base_family = "sans") +
+    theme(
+      plot.title = element_text(face = "bold", color = "#0E4B75"),
+      legend.position = "bottom"
+    )
+} else {
+  cat("La tabla no contiene columnas anio y valor; no se puede generar la serie temporal.\n")
+  print(names(df))
+}
 ```
 
 ---
